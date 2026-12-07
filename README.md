@@ -13,13 +13,15 @@ Dokumentasi ini merangkum cara *build*, struktur kode, alur kerja simulasi, dan 
 - `01-build-system.md` — Penjelasan compiler vs library eksternal, alur build 2 tahap, dan file DLL Windows.
 - `02-architecture.md` — Pembagian modul C & Fortran serta susunan memori data kualitas air.
 - `03-execution-flow.md` — Alur simulasi dari awal program jalan sampai selesai (bahasa sederhana + diagram alir).
-- `04-nml-to-code-map.md` — Tabel panduan parameter `glm3.nml` & `aed.nml` beserta file kodenya.
+- `04-nml-to-code-map.md` — Peta cepat parameter `glm3.nml` & `aed.nml` beserta file kodenya.
+- `05-deep-dives.md` — Penjelasan alur konfigurasi dan proses simulasi.
 
 ### 2. Dokumentasi GLM v4 (`glm-v4/`)
 - `01-build-system.md` — Penjelasan otomatisasi `--auto-prereq`, opsi `build_glm.sh`, dan file DLL Windows.
 - `02-architecture.md` — Arsitektur baru `libaed-api`, modul tambahan v4, dan perubahan susunan memori.
 - `03-execution-flow.md` — Alur simulasi v4 (urutan inflow/outflow baru, PTM, restart, dan `libaed-api`).
-- `04-nml-to-code-map.md` — Tabel panduan parameter `glm4.nml` / `glm4-api.nml` & `aed.nml` beserta file kodenya, plus alur tracing `aed.nml` (jalur `wq_lib = "api"` vs `"aed"`) dan tabel blok modul water/benthic.
+- `04-nml-to-code-map.md` — Peta cepat parameter `glm4.nml` / `glm4-api.nml` & `aed.nml` beserta file kodenya.
+- `05-deep-dives.md` — Penjelasan alur konfigurasi dan proses simulasi.
 
 ---
 

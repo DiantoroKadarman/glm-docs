@@ -2,29 +2,20 @@
 
 Folder proyek: `glm-aed-v3/`
 
-Dokumen ini memetakan bagian-bagian di file **`glm3.nml`** dan **`aed.nml`** langsung ke nama file dan fungsi di source code GLM v3. Seluruh bagian `glm3.nml` dibaca oleh `glm_init.c` menggunakan parser `libutil/src/namelist.c`.
+Dokumen ini memetakan bagian-bagian di file **`glm3.nml`** dan **`aed.nml`** langsung ke nama file dan fungsi di source code GLM v3. Seluruh bagian `glm3.nml` dibaca oleh `glm_init.c` menggunakan parser `libutil/src/namelist.c`. Untuk pendalaman alur lintas-modul, lihat [05-deep-dives.md](05-deep-dives.md).
 
 ---
 
-## 1. Lokasi Kode untuk `benthic_mode`, `&sediment`, dan `&wq_setup`
+## 1. Peta Cepat untuk `benthic_mode`, `&sediment`, dan `&wq_setup`
 
-### A. Pengaturan di `&wq_setup` (`glm3.nml`)
+### A. `&wq_setup` (`glm3.nml`)
 | Parameter | Pilihan / Contoh | Dibaca di | Diteruskan ke |
 |---|---|---|---|
 | `wq_lib` | `'aed'` *(default)*, `'aed2'`, `'fabm'` | `glm_init.c` (`init_glm`) | `prime_wq()` di `glm_wqual.c` untuk memilih driver `glm_aed.F90`, `glm_aed2.F90`, atau `glm_fabm.F90` |
 | `wq_nml_file` | `'aed/aed.nml'` | `glm_init.c` (`init_glm`) | `aed_init_glm` (`glm_aed.F90`) atau `aed2_init_glm` (`glm_aed2.F90`) |
 | `ode_method`, `split_factor`, `bioshade_feedback`, `repair_state`, `mobility_off` | `1`, `1`, `.true.`, `.true.`, `.false.` | `glm_init.c` (`init_glm`) | Dikirim via `wq_set_flags()` di `glm_wqual.c` ke `aed_set_flags()` di `glm_aed.F90` |
 
-### B. Pengaturan `benthic_mode` & `&sediment` (`glm3.nml`)
-`benthic_mode` diatur di blok **`&sediment`** (`glm_init.c`), dan memengaruhi **dua sisi** (fisika pemanasan sedimen di C, dan fluks bentik AED di Fortran):
-
-| Nilai / Parameter | Diatur di | Pengaruh ke Fisika (`glm_surface.c`) | Pengaruh ke Ekologi AED (`glm_aed.F90` & `glm_zones.F90`) |
-|---|---|---|---|
-| `benthic_mode = 0` | `glm_init.c` | Pemanasan sedimen di flank dimatikan | `aed_calculate_benthic` hanya dijalankan pada **1 lapisan paling dasar** (`lev = 1`). |
-| `benthic_mode = 1` *(atau fallback jika `n_zones <= 0`)* | `glm_init.c` | Pemanasan sedimen seragam diterapkan di dasar & tepian (*flank*) seluruh lapisan | `aed_calculate_benthic` dijalankan di lapisan dasar **dan semua flank lapisan atas** (`2..wlev`), dibobot luas kontak flank. |
-| `benthic_mode = 2` | `glm_init.c` (`n_zones`, `zone_heights`) | Lapisan dipetakan ke zona (`layer_zone`); panas sedimen dihitung per zona (`sed_heat_model` 1 atau 2) | Model di `aed.nml` otomatis diberi akhiran `:za`. Data air dirata-ratakan ke zona (`copy_to_zone`), reaksi bentik dihitung per zona, lalu disebar lagi (`copy_from_zone`). |
-| `benthic_mode = 3` | `glm_init.c` | Sama seperti zona di `glm_init.c` | Sama seperti mode `2`, **ditambah** fungsi zona kering/riparian (`aed_calculate_riparian`, `aed_calculate_dry`) serta feedback ke hujan/cahaya/gesekan. |
-| `sed_heat_model` | `glm_init.c` (`1` atau `2`) | `1` = kurva cosinus tahunan (`sed_temp_mean`, `sed_temp_amplitude`, `sed_temp_peak_doy`);<br>`2` = model lapisan tanah dinamis memanggil `ZSoilTemp` di `glm_zones.F90` | Suhu air di atas zona diambil lewat rata-rata zona di `copy_to_zone`. |
+> Pendalaman `benthic_mode`, `sed_heat_model`, dan zona sedimen ada di [05-deep-dives.md](05-deep-dives.md).
 
 ---
 
@@ -48,24 +39,4 @@ Dokumen ini memetakan bagian-bagian di file **`glm3.nml`** dan **`aed.nml`** lan
 
 ---
 
-## 3. Pemetaan Blok `aed.nml` ke File Fortran
-
-Saat `wq_lib = 'aed'`, daftar nama pada `&aed_models` di `aed.nml` dibaca oleh `glm_aed.F90`, lalu tiap modul dipanggil lewat `aed_water.F90` (`libaed-water/src/`) dan `aed_benthic.F90` (`libaed-benthic/src/`):
-
-| Nama Model di `&aed_models` | Prefix Variabel | File Sumber Implementasi (v3) |
-|---|---|---|
-| `'aed_sedflux'` | `SDF` | `libaed-water/src/aed_sedflux.F90` *(membaca `&aed_sedflux` & `&aed_sed_const2d`)* |
-| `'aed_oxygen'` | `OXY` | `libaed-water/src/aed_oxygen.F90` |
-| `'aed_carbon'` | `CAR` | `libaed-water/src/aed_carbon.F90` |
-| `'aed_silica'` | `SIL` | `libaed-water/src/aed_silica.F90` |
-| `'aed_nitrogen'` | `NIT` | `libaed-water/src/aed_nitrogen.F90` |
-| `'aed_phosphorus'` | `PHS` | `libaed-water/src/aed_phosphorus.F90` |
-| `'aed_organic_matter'` | `OGM` | `libaed-water/src/aed_organic_matter.F90` |
-| `'aed_phytoplankton'` | `PHY` | `libaed-water/src/aed_phytoplankton.F90` |
-| `'aed_zooplankton'` | `ZOO` | `libaed-water/src/aed_zooplankton.F90` |
-| `'aed_tracer'` / `'aed_noncohesive'` | `TRC` / `NCS` | `libaed-water/src/aed_tracer.F90`, `aed_noncohesive.F90` |
-| `'aed_totals'` / `'aed_geochemistry'` / `'aed_pathogens'` | `TOT` / `GEO` / `PAT` | `libaed-water/src/aed_totals.F90`, `aed_geochemistry.F90`, `aed_pathogens.F90` |
-| `'aed_bivalve'` | `BIV` | `libaed-benthic/src/aed_bivalve.F90` |
-| `'aed_macroalgae'` / `'aed_macroalgae2'` / `'aed_macrophyte'` / `'aed_habitat_benthic'` | `MAG` / `MA2` / `MAC` / `HAB` | `libaed-benthic/src/aed_macroalgae.F90`, `aed_macroalgae2.F90`, `aed_macrophyte.F90`, `aed_habitat_benthic.F90` |
-
-> **Catatan untuk `wq_lib = 'aed2'`:** Jika memakai AED2 lama, nama blok di `aed.nml` adalah `&aed2_models` dan modulnya `aed2_*` di `libaed2/src/` (dipetakan lewat `aed2_common.F90`).
+Alur pemilihan driver, daftar modul AED, dan penelusuran `aed.nml` dijelaskan di [05-deep-dives.md](05-deep-dives.md).
