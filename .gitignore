@@ -1,0 +1,8 @@
+# Folder diagram (tidak di-push)
+diagramGLM/
+
+# File Microsoft Word (tidak di-push)
+*.docx
+
+# File temporary Microsoft Word
+~$*.docx
