@@ -58,7 +58,7 @@ Berikut pengelompokan file di dalam `glm-source/GLM/src/` berdasarkan fungsinya:
 | `glm_bubbler.c` | Simulasi sistem aerasi gelembung (*bubbler*). |
 | `glm_oxygenation.c` | Simulasi injeksi oksigen & resirkulasi air teroksigenasi. |
 | `glm_heatexchange.c` | Simulasi penukar panas / *heat pump*. |
-| `glm_bird.c` | Modul pengaruh burung air (*bird model*). |
+| `glm_bird.c` | Model iradiasi matahari **Bird & Hulstrom** (`config_bird`, `calc_bird`, `clouded_bird`), dipakai saat `rad_mode` = 3/4/5. |
 | `glm_restart.c` | Menyimpan dan memuat ulang state simulasi (*restart file*). |
 
 ### D. Output, Grafik & Neraca Massa
@@ -90,3 +90,18 @@ Berbeda dengan v3 yang memakai banyak `wq_set_flags`, di GLM v4 komunikasi dibua
      * `libaed-water/src/aed_water.F90` & `aed_common.F90`
      * `libaed-benthic/src/aed_benthic.F90` & `aed_sedflux.F90`
    * Contoh modul baru/khusus yang terdaftar di `aed_water.F90` antara lain `aed_methane` (`CH4`), `aed_methane_bubbles` (`BUB`), `aed_phyto_abm` (`PAM`), serta modul habitat `aed_habitat_*` (`HBR`, `HBC`, `HBG`, `HBS`, `HBM`).
+
+### 3.1 Dua Jalur Eksekusi WQ: `wq_lib = "api"` vs `"aed"`
+
+Parameter `wq_lib` pada `&wq_setup` menentukan file driver dan orkestrator mana yang dipakai. Keduanya pada akhirnya memakai modul fisika yang sama (libaed-water + libaed-benthic), tetapi titik masuknya berbeda:
+
+| Aspek | `wq_lib = "api"` | `wq_lib = "aed"` |
+| :--- | :--- | :--- |
+| Binding di `prime_wq()` | `api_init_glm`, `api_do_glm` | `aed_init_glm`, `aed_do_glm` |
+| File jembatan GLM | `GLM/src/glm_api_aed.F90` | `GLM/src/glm_aed.F90` |
+| Pembaca `aed.nml` | `aed_configure_models()` di `libaed-api/src/aed_api.F90` | `aed_init_glm()` di `GLM/src/glm_aed.F90` |
+| Orkestrator tiap langkah | `aed_run_model` -> `aed_run_column` di `libaed-api/src/aed_api.F90` | `aed_do_glm` -> `calculate_fluxes` di `GLM/src/glm_aed.F90` |
+| Library modul | libaed-water + libaed-benthic | libaed-water + libaed-benthic |
+| Hasil build (USE_DL) | `libglm_wq_api.dll` | `libglm_wq_aed.dll` |
+
+Catatan: `aed.nml` selalu dibaca oleh sisi Fortran (bukan `glm_init.c`), karena `glm_init.c` hanya meneruskan nama file lewat `wq_init_glm(wq_nml_file, ...)`. Detail alur dan tabel blok modul ada di `04-nml-to-code-map.md` bagian 4.

@@ -19,7 +19,7 @@ Dokumentasi ini merangkum cara *build*, struktur kode, alur kerja simulasi, dan 
 - `01-build-system.md` — Penjelasan otomatisasi `--auto-prereq`, opsi `build_glm.sh`, dan file DLL Windows.
 - `02-architecture.md` — Arsitektur baru `libaed-api`, modul tambahan v4, dan perubahan susunan memori.
 - `03-execution-flow.md` — Alur simulasi v4 (urutan inflow/outflow baru, PTM, restart, dan `libaed-api`).
-- `04-nml-to-code-map.md` — Tabel panduan parameter `glm4.nml` / `glm4-api.nml` & `aed.nml` beserta file kodenya.
+- `04-nml-to-code-map.md` — Tabel panduan parameter `glm4.nml` / `glm4-api.nml` & `aed.nml` beserta file kodenya, plus alur tracing `aed.nml` (jalur `wq_lib = "api"` vs `"aed"`) dan tabel blok modul water/benthic.
 
 ---
 

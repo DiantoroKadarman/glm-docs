@@ -77,6 +77,8 @@ Di awal hari sebelum masuk ke tiap `iclock`, program memanggil `read_bubbler`. L
 
 ## 5. Bagaimana Kualitas Air AED Dijalankan (`wq_do_glm` -> `aed_api.F90`)?
 
+> **Catatan jalur:** penjelasan di bagian ini mengikuti `wq_lib = "api"` (`glm_api_aed.F90` -> `libaed-api/src/aed_api.F90`). Jika `wq_lib = "aed"`, `wq_do_glm` diikat ke `aed_do_glm` di `GLM/src/glm_aed.F90`, yang menjalankan orkestrasi serupa (`aed_do_glm` -> `calculate_fluxes`) tanpa melalui `libaed-api`. Modul fisika tetap dari libaed-water/libaed-benthic. Perbandingan lengkap ada di `04-nml-to-code-map.md` bagian 4.
+
 Saat `wq_do_glm` dipanggil di langkah ke-6 di atas, jalannya seperti estafet antara C dan Fortran:
 
 ```mermaid
