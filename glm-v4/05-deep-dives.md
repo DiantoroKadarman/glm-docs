@@ -104,12 +104,30 @@ Jika `bioshade_feedback` aktif, perubahan biomassa dari AED dapat mengubah koefi
 
 ## 8. `&sediment`: benthic mode, zona, dan panas dasar
 
-`benthic_mode` adalah **mode pemetaan dan perhitungan dasar danau**. Ini bukan nama model biologi. Bersama `n_zones` dan `zone_heights`, mode ini menentukan apakah dasar/flank diperlakukan seragam atau dibagi ke beberapa zona. Mode di atas 1 tanpa zona valid akan dikembalikan ke mode 1.
+`benthic_mode` mengatur **di mana dan bagaimana pertukaran sedimen–air dihitung**, misalnya pelepasan nutrien atau konsumsi oksigen oleh sedimen. *Benthic* berarti berkaitan dengan dasar perairan; *flank* adalah lereng dasar danau yang bersentuhan dengan lapisan air di atas lapisan paling bawah.
 
-- `benthic_mode = 0`: perhitungan benthic paling sederhana di lapisan dasar.
-- `benthic_mode = 1`: perhitungan dasar dan flank tanpa pemetaan zona aktif.
-- `benthic_mode = 2`: menggunakan zona sedimen; model AED disiapkan untuk perhitungan zona.
-- `benthic_mode = 3`: seperti mode zona dengan proses zona basah/kering atau riparian jika tersedia.
+| Nilai | Artinya | Cara kerjanya pada jalur `wq_lib = 'api'` |
+|---|---|---|
+| `0` | Dasar paling bawah saja | Proses benthic dihitung hanya pada lapisan air paling bawah; lereng pada lapisan atas tidak ikut mendapat perhitungan benthic. |
+| `1` | Dasar dan lereng, tanpa zona sedimen terpisah | Proses benthic dihitung di lapisan paling bawah dan pada lereng lapisan atas. Pengaruh pada lapisan atas dibobot menurut luas kontak sedimen–air. Tidak ada state sedimen tersendiri per zona seperti pada mode 2. |
+| `2` | Dasar/lereng dibagi menjadi zona sedimen | Menggunakan `n_zones` dan `zone_heights`. Kondisi air diagregasikan untuk setiap zona, proses benthic dihitung per zona, lalu pengaruhnya didistribusikan kembali ke lapisan air terkait. |
+| `3` | Mode zona dengan proses tepian basah/kering | Seperti mode 2, ditambah pemanggilan proses riparian (tepian danau) dan proses kering ketika zona hampir tidak terendam, sesuai dukungan modul AED. |
+
+Angka ini memilih cara pemodelan, bukan tingkatan kualitas. Mode 0 **tidak mematikan seluruh proses sedimen**. Zona sedimen juga berbeda dari lapisan air: zona membagi dasar/lereng menurut elevasi dan memiliki state benthic sendiri.
+
+Dasar penjelasan ini adalah kode sumber di `glm-aed/glm-source/`:
+
+- `GLM/src/glm_init.c:579`: membaca `benthic_mode`, `n_zones`, dan `zone_heights` dari `&sediment`. Pada baris 1171, mode > 1 dengan `n_zones <= 0` dikembalikan ke mode 1.
+- `GLM/src/glm_api_aed.F90:213`: meneruskan mode ke konfigurasi coupling AED.
+- `libaed-api/src/aed_api.F90:573`: mode > 1 menambahkan akhiran `:za` pada nama model untuk pemrosesan berbasis zona.
+- `libaed-api/src/aed_api.F90:1796`: `SELECT CASE (benthic_mode)` membedakan mode 0, 1, dan 2/3. Mode 1 menambahkan perhitungan pada lereng; mode 2/3 menghitung benthic per zona.
+- `libaed-api/src/aed_api.F90:1905`: mode 3 memanggil `aed_calculate_riparian()` dan `aed_calculate_dry()`; proses kering dipanggil ketika `z_pc_wet < 0.01`.
+
+Mode 0–3 juga ada di v3 dengan arti dasar yang sama, tetapi implementasinya tidak identik. Pada v3 jalur AED berada di `glm_aed.F90`; misalnya, proses kering pada mode 3 memakai syarat fraksi basah tepat 0, sedangkan jalur API v4 memakai ambang < 0,01. Nomor baris di atas merujuk salinan source yang diperiksa dan dapat bergeser setelah perubahan kode.
+
+Alur mode zona pada jalur API: **baca konfigurasi -> validasi zona -> kirim mode ke AED -> hitung luas zona -> agregasikan kondisi air ke zona (`p_copy_to_zone`) -> hitung benthic per zona -> distribusikan fluks ke lapisan air -> perbarui state air dan sedimen**. Untuk mode 0/1, perhitungan langsung memakai lapisan air tanpa agregasi zona.
+
+`benthic_mode` dan `sed_heat_model` memilih hal berbeda: yang pertama mengatur pemetaan/perhitungan benthic, yang kedua memilih cara menghitung panas sedimen. Jika `sed_heat_sw` aktif, `glm_surface.c:1118` memakai satu set parameter suhu sedimen untuk dasar dan lereng pada mode 1; mode 2 memakai pemetaan zona dan pilihan `sed_heat_model`.
 
 `sed_heat_model` mengatur panas dasar:
 

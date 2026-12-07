@@ -93,14 +93,29 @@ Cahaya yang sampai ke layer dan dasar dapat membatasi atau mendorong reaksi biol
 
 ## 8. `&sediment`: benthic mode dan zona
 
-`benthic_mode` adalah **mode pemetaan dasar danau**, bukan nama modul biologi. Mode ini menentukan benthic dihitung di dasar saja, di dasar dan flank, atau memakai beberapa zona.
+`benthic_mode` mengatur **di mana dan bagaimana pertukaran sedimen–air dihitung**, misalnya pelepasan nutrien atau konsumsi oksigen oleh sedimen. *Benthic* berarti berkaitan dengan dasar perairan; *flank* adalah lereng dasar danau yang bersentuhan dengan lapisan air di atas lapisan paling bawah.
 
-- `0`: dasar paling sederhana.
-- `1`: dasar dan flank tanpa zona aktif.
-- `2`: memakai `n_zones` dan `zone_heights`.
-- `3`: zona dengan proses riparian/kering bila modul mendukungnya.
+| Nilai | Artinya | Cara kerjanya pada jalur `wq_lib = 'aed'` |
+|---|---|---|
+| `0` | Dasar paling bawah saja | Proses benthic dihitung hanya pada lapisan air paling bawah; lereng pada lapisan atas tidak ikut mendapat perhitungan benthic. |
+| `1` | Dasar dan lereng, tanpa zona sedimen terpisah | Proses benthic dihitung di lapisan paling bawah dan pada lereng lapisan atas. Pengaruh pada lapisan atas dibobot menurut luas kontak sedimen–air. Tidak ada state sedimen tersendiri per zona seperti pada mode 2. |
+| `2` | Dasar/lereng dibagi menjadi zona sedimen | Menggunakan `n_zones` dan `zone_heights`. Kondisi air diagregasikan untuk setiap zona, proses benthic dihitung per zona, lalu pengaruhnya didistribusikan kembali ke lapisan air terkait. |
+| `3` | Mode zona dengan proses tepian basah/kering | Seperti mode 2, ditambah pemanggilan proses riparian (tepian danau) dan proses kering ketika zona tidak terendam, sesuai dukungan modul AED. |
+
+Angka ini memilih cara pemodelan, bukan tingkatan kualitas. Mode 0 **tidak mematikan seluruh proses sedimen**. Zona sedimen juga berbeda dari lapisan air: zona membagi dasar/lereng menurut elevasi dan memiliki state benthic sendiri.
+
+Dasar penjelasan ini adalah kode sumber di `glm-aed-v3/glm-source/`:
+
+- `GLM/src/glm_init.c:522`: membaca `benthic_mode`, `n_zones`, dan `zone_heights` dari `&sediment`.
+- `GLM/src/glm_aed.F90:1201`: cabang mode > 1 menghitung proses per zona, lalu mendistribusikan fluks ke lapisan air.
+- `GLM/src/glm_aed.F90:1239`: mode 3 memanggil `aed_calculate_riparian()` dan `aed_calculate_dry()`; proses kering dipanggil ketika `z_pc_wet == 0`.
+- `GLM/src/glm_aed.F90:1311`: cabang tanpa zona menghitung benthic di lapisan paling bawah; hanya mode 1 menambahkan perhitungan pada lereng lapisan atas.
+
+Arti dasar mode 0–3 sama dengan v4, tetapi implementasinya tidak identik. Pada v3 jalur ini berada di `glm_aed.F90`; pada v4 jalur API berada di `libaed-api/src/aed_api.F90`. Contohnya, proses kering pada mode 3 dipanggil saat fraksi basah tepat 0 di v3, sedangkan jalur API v4 memakai ambang < 0,01.
 
 Jika mode zona dipilih tanpa zona, inisialisasi mengembalikannya ke mode 1. `sed_heat_model` memilih pola suhu sedimen musiman atau model tanah dinamis.
+
+Alur mode zona: **baca konfigurasi -> validasi zona -> agregasikan kondisi air ke zona (`copy_to_zone`) -> hitung benthic per zona -> distribusikan fluks ke lapisan air -> perbarui state air dan sedimen (`copy_from_zone`)**. Untuk mode 0/1, perhitungan langsung memakai lapisan air tanpa agregasi zona.
 
 ```text
 &sediment -> glm_init.c -> glm_surface.c: sed_heat_sw()
