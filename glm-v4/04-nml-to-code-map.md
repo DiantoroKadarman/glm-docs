@@ -45,21 +45,3 @@ Di GLM v4, seluruh blok `&...` di file konfigurasi utama (`glm4.nml`) dibaca pad
 | `&oxygenation` | Pengaturan injeksi oksigen & resirkulasi | Dibaca: `glm_init.c` — Eksekusi: `oxy_do_recirculation()`, `do_oxygenation()` di `glm_oxygenation.c` & `glm_model.c` |
 | `&bubbler` | Pengaturan aerasi gelembung | Dibaca: `glm_init.c` — Eksekusi: `glm_bubbler.c` & `glm_model.c` |
 | `&debugging` | Pengaktifan log debug tambahan | Dibaca: `glm_init.c` |
-
----
-
-## 3. Rujukan Cepat: Pertanyaan dan File Terkait
-
-| Pertanyaan | File Terkait |
-| :--- | :--- |
-| "Kenapa GLM pakai file `.nml` ini atau gagal baca setting `&...`?" | `glm_init.c` |
-| "Kenapa urutan inflow/outflow dan kualitas air terjadi di jam segini?" | `do_model()` & `do_subdaily_loop()` di `glm_model.c` |
-| "Bagaimana rumus densitas air (UNESCO vs TEOS) dihitung?" | `calculate_density()` di `glm_util.c` |
-| "Di mana pengaturan mode sedimen (`benthic_mode`, `n_zones`, panas dasar)?" | `glm_init.c`, `glm_surface.c`, `glm_api_zones.F90`, `aed_api.F90` |
-| "Di mana daftar modul AED yang tersedia (`CH4`, `BUB`, `PAM`, `HBR`, dll.)?" | `aed_water.F90` & `aed_benthic.F90` |
-| "Bagaimana cara partikel (PTM) bergerak & berinteraksi dengan BGC?" | `glm_ptm.c` & `aed_calculate_particles` di `aed_api.F90` |
-| "Bagaimana kerja `bubbler`, `oxygenation`, atau `heat_pump`?" | `glm_bubbler.c`, `glm_oxygenation.c`, `glm_heatexchange.c` |
-| "Kenapa hasil `restart` tidak sesuai / kapan file restart ditulis?" | `glm_restart.c`, `glm_init.c`, dan `end_model()` di `glm_model.c` |
-| "Kenapa `aed.nml` gagal dibaca / di mana blok `&aed_models` diproses?" | `aed_api.F90` (`aed_configure_models`, jalur `api`) atau `glm_aed.F90` (`aed_init_glm`, jalur `aed`) — lihat [05-deep-dives.md](05-deep-dives.md) |
-| "Di mana parameter `&aed_oxygen` / `&aed_phytoplankton` / `&aed_nitrogen` dipakai?" | `libaed-water/src/aed_oxygen.F90`, `aed_phytoplankton.F90`, `aed_nitrogen.F90` |
-| "Di mana parameter modul benthic (`&aed_macrophyte`, `&aed_bivalve`) dipakai?" | `libaed-benthic/src/aed_macrophyte.F90`, `aed_bivalve.F90` |
