@@ -1,6 +1,6 @@
 # Alur Eksekusi Simulasi — GLM-AED v4
 
-> **Folder proyek:** `MAGANG-BRIN/glm-aed/`
+> **Folder proyek:** `glm-aed/`
 
 Dokumen ini menjelaskan urutan kerja program `glm.exe` dari saat pertama kali dijalankan sampai simulasi selesai, ditulis berurutan dari atas ke bawah agar mudah diikuti.
 

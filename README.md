@@ -1,6 +1,6 @@
 # Dokumentasi Teknis GLM-AED (v3 & v4)
 
-Dokumentasi ini merangkum cara *build*, struktur kode, alur kerja simulasi, dan hubungan file konfigurasi `.nml` ke kode sumber **General Lake Model (GLM-AED)** di folder `MAGANG-BRIN`:
+Dokumentasi ini merangkum cara *build*, struktur kode, alur kerja simulasi, dan hubungan file konfigurasi `.nml` ke kode sumber **General Lake Model (GLM-AED)**. Proyek terbagi menjadi dua folder terpisah:
 
 - **GLM v4 (`glm-aed`)**: GLM `4.0.0` (pre-release) + `libaed-api` (`API 3.0.0`) + `AED 3.0.0`
 - **GLM v3 (`glm-aed-v3`)**: GLM `3.3.0` + `libaed` / `libaed2`
@@ -35,4 +35,4 @@ Dokumentasi ini merangkum cara *build*, struktur kode, alur kerja simulasi, dan 
 | **Nama File `.nml` Default** | `glm3.nml` (cadangan `glm2.nml`) | `glm4.nml` (cadangan `glm3.nml` → `glm2.nml`) |
 | **Urutan Aliran Sungai (Inflow/Outflow)** | Dijalankan **sebelum** loop sub-harian | Dijalankan **sesudah** loop sub-harian |
 | **Fitur Baru di v4** | — | Particle Tracking (`&particles`), Restart NetCDF, `&heat_pump`, `&oxygenation`, `&bubbler`, `sed_heat_model = 3`, Outflow Type 6 |
-| **Perintah CLI Global di Laptop** | `glmv3` | `glmv4` |
+| **Perintah CLI Global (opsional)** | `glmv3` | `glmv4` |

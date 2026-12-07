@@ -1,6 +1,6 @@
 # Arsitektur Program — GLM-AED v4
 
-> **Folder proyek:** `MAGANG-BRIN/glm-aed/`
+> **Folder proyek:** `glm-aed/`
 
 Dokumen ini memetakan bagian-bagian kode sumber GLM-AED v4 agar Anda tahu modul mana yang bertanggung jawab untuk fisika danau, mana yang menjadi jembatan ke kualitas air, dan mana yang menghitung biokimia serta zona sedimen.
 

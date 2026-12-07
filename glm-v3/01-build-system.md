@@ -1,6 +1,6 @@
 # Build System & Dependencies — GLM v3
 
-Folder proyek: `MAGANG-BRIN/glm-aed-v3/`
+Folder proyek: `glm-aed-v3/`
 
 Dokumen ini menjelaskan alat yang dipakai untuk mengompilasi **GLM Version 3.3.0** di Windows, perbedaan antara *toolchain* dan *library eksternal*, serta alasan kenapa build v3 harus dilakukan dalam 2 langkah.
 
@@ -55,16 +55,16 @@ Di folder `glm-source/binaries/windows/glm_latest/`, `glm.exe` harus didampingi 
 
 ---
 
-## 4. Cara Rebuild Ulang & Menjalankan di Laptop Ini
+## 4. Cara Rebuild Ulang & Menjalankan
 
 - **Jika mengubah kode sumber C/Fortran GLM atau AED:**
   Karena folder `ancillary/windows/msys/` sudah jadi, cukup jalankan ulang tahap 2 saja:
   ```bash
-  cd C:/Users/Diantoro/Documents/MAGANG-BRIN/glm-aed-v3/glm-source
+  cd <lokasi-proyek>/glm-aed-v3/glm-source
   ./build_glm.sh
   ```
 - **Menjalankan dari terminal mana saja:**
-  Sudah dibuatkan perintah `glmv3` (`C:\Users\Diantoro\bin\glmv3.cmd`) yang otomatis mengarahkan DLL ke folder v3 agar tidak tertukar dengan DLL milik v4:
+  Agar `glm.exe` versi v3 selalu memakai DLL yang benar (tidak tertukar dengan DLL milik v4), Anda dapat membuat perintah pembungkus sendiri (misalnya skrip `glmv3.cmd` di Windows) yang mengarahkan ke folder DLL v3, lalu menambahkan lokasi skrip tersebut ke `PATH`:
   ```powershell
   glmv3 --version
   glmv3 --nml glm3.nml

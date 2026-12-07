@@ -1,6 +1,6 @@
 # Arsitektur Sistem — GLM v3
 
-Folder proyek: `MAGANG-BRIN/glm-aed-v3/`
+Folder proyek: `glm-aed-v3/`
 
 Dokumen ini menjelaskan bagian-bagian utama kode sumber **GLM Version 3.3.0**, bagaimana bagian fisika (bahasa **C**) bekerja sama dengan bagian kualitas air/ekologi (bahasa **Fortran**), serta peran masing-masing file penting.
 

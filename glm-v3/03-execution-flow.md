@@ -1,6 +1,6 @@
 # Alur Eksekusi Simulasi — GLM v3
 
-Folder proyek: `MAGANG-BRIN/glm-aed-v3/`
+Folder proyek: `glm-aed-v3/`
 
 Dokumen ini menjelaskan **urutan kerja program GLM v3** dari saat tombol Enter ditekan di terminal hingga hasil simulasi keluar. Penjelasan dibuat bertahap supaya mudah diikuti tanpa harus membaca seluruh kode C/Fortran.
 
@@ -10,7 +10,7 @@ File utama yang berperan: `glm_main.c`, `glm_init.c`, `glm_model.c`, dan `glm_ae
 
 ## 1. Alur Besar Program (Dari Awal Sampai Selesai)
 
-Setiap kali `glmv3` dijalankan, program melewati 4 fase utama:
+Setiap kali program GLM v3 (`glm.exe`) dijalankan, program melewati 4 fase utama:
 
 ```mermaid
 flowchart TD

@@ -1,6 +1,6 @@
 # Pemetaan Parameter `.nml` ke Kode Sumber — GLM-AED v4
 
-> **Folder proyek:** `MAGANG-BRIN/glm-aed/`
+> **Folder proyek:** `glm-aed/`
 
 Dokumen ini adalah kamus cepat: saat mentor menanyakan atau meminta perubahan pada salah satu bagian di `glm4.nml` (misalnya `benthic_mode`, `&particles`, `&sediment`, `&outflow`, dll.), gunakan daftar ini untuk langsung menuju file kode sumber yang menanganinya.
 

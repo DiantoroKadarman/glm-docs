@@ -1,6 +1,6 @@
 # Sistem Build & Kompilasi — GLM-AED v4
 
-> **Folder proyek:** `MAGANG-BRIN/glm-aed/`
+> **Folder proyek:** `glm-aed/`
 
 Dokumen ini menjelaskan cara kode sumber GLM-AED v4 diubah menjadi program siap pakai (`glm.exe`) di Windows, termasuk apa saja yang otomatis diurus oleh skrip build dan apa yang tetap harus terpasang secara manual.
 
@@ -10,7 +10,7 @@ Dokumen ini menjelaskan cara kode sumber GLM-AED v4 diubah menjadi program siap 
 
 Di **GLM-AED v4**, proses kompilasi jauh lebih otomatis karena sudah memiliki skrip pembangun library pendukung (`ancillary/build.sh`).
 
-* **Yang wajib sudah ada di laptop (tools dasar):** compiler Fortran/C (`mingw` / `gfortran`), `make`, `cmake`, dan `git`.
+* **Yang wajib sudah ada di komputer (tools dasar):** compiler Fortran/C (`mingw` / `gfortran`), `make`, `cmake`, dan `git`.
 * **Yang otomatis diunduh & di-build oleh v4:** library pendukung seperti NetCDF-C, HDF5, Zlib, cURL, libGD, JPEG, libPNG, Freetype, serta seluruh library internal AED dan utilitas (`libaed-*`, `libutil`, `libplot`).
 
 Alur resminya di GitHub Actions Windows dapat dilihat pada `.github/workflows/compile.yml` (sekitar baris 197–244), yang hanya memasang `make`, `mingw`, `git`, `cmake`, lalu langsung menjalankan:

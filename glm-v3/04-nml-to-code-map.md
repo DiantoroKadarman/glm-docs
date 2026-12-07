@@ -1,6 +1,6 @@
 # Pemetaan Konfigurasi `.nml` ke Source Code — GLM v3
 
-Folder proyek: `MAGANG-BRIN/glm-aed-v3/`
+Folder proyek: `glm-aed-v3/`
 
 Dokumen ini memetakan bagian-bagian di file **`glm3.nml`** dan **`aed.nml`** langsung ke nama file dan fungsi di source code GLM v3. Seluruh bagian `glm3.nml` dibaca oleh `glm_init.c` menggunakan parser `libutil/src/namelist.c`.
 
