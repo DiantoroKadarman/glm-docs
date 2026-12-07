@@ -37,4 +37,3 @@ Dokumentasi ini merangkum cara *build*, struktur kode, alur kerja simulasi, dan 
 | **Nama File `.nml` Default** | `glm3.nml` (cadangan `glm2.nml`) | `glm4.nml` (cadangan `glm3.nml` → `glm2.nml`) |
 | **Urutan Aliran Sungai (Inflow/Outflow)** | Dijalankan **sebelum** loop sub-harian | Dijalankan **sesudah** loop sub-harian |
 | **Fitur Baru di v4** | — | Particle Tracking (`&particles`), Restart NetCDF, `&heat_pump`, `&oxygenation`, `&bubbler`, `sed_heat_model = 3`, Outflow Type 6 |
-| **Perintah CLI Global (opsional)** | `glmv3` | `glmv4` |
