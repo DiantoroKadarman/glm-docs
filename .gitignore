@@ -6,3 +6,6 @@ diagramGLM/
 
 # File temporary Microsoft Word
 ~$*.docx
+
+# Catatan konteks AI lokal
+/CONTEXT.md
