@@ -32,19 +32,35 @@ Modul yang namanya **tidak** ada di `&aed_models` tidak pernah dipanggil, walaup
 | Kartu | Proses | Kode | Aktif jika | Status |
 |---|---|---|---|---|
 | [ch4_piston_model](methane/ch4_piston_model.md) | CH4 keluar/masuk lewat permukaan air | `aed_methane.F90:613` | `'aed_methane'` di `&aed_models`, tidak sedang es | ✅ ditulis |
-| `mox_model` | Oksidasi CH4 di kolom air | `aed_methane.F90:490` | `'aed_methane'` di `&aed_models` | ⬜ belum |
+| [mox_model](methane/mox_model.md) | Oksidasi CH4 di kolom air | `aed_methane.F90:490` | `'aed_methane'` di `&aed_models` | ✅ ditulis |
 | `ch4_oxic_prod` | Produksi CH4 dari GPP fitoplankton | `aed_methane.F90:498` | `ch4_oxic_prod > 0` | ⬜ belum |
 | `fsed_ch4` | Sumber CH4 dari sedimen | `aed_methane.F90:817` | `'aed_methane'` + oksigen terhubung | ⬜ belum |
 | `ebb_model` | Gelembung dan model sedimen | `aed_methane.F90:628` | `ebb_model > 0` untuk bagian sedimen | ⬜ belum |
 
 Setiap rumus metana memiliki salinan pada `aed_carbon.F90` yang aktif melalui jalur konfigurasi berbeda. Perbedaan tersebut dicatat pada masing-masing kartu.
 
+## Metana di luar `aed_methane`
+
+Kode lain yang ikut menghitung atau menyediakan nilai metana. Dicatat agar tidak tertukar saat mengubah rumus.
+
+| Modul | Peran | Lokasi | Syarat aktif |
+|---|---|---|---|
+| `aed_carbon.F90` | salinan tukar gas, oksidasi (satu rumus, O2 1:1), sumber sedimen, ebullition | `:454-466`, `:682-721`, `:774-792` | `simCH4 = .true.` |
+| `aed_methane_bubbles.F90` | model gelembung terpisah; membaca `CH4_ch4` dan `CH4_ch4_ebb_dsfv` | `:293`, `:297` | `'aed_methane_bubbles'` di `&aed_models` |
+| `aed_organic_matter.F90` | metanogenesis mengubah flux CH4 | `:537-539`, `:968-972` | `dom_miner_ch4_reactant_var` terisi dan `simMethanogenesis > 0` |
+| `aed_sedflux.F90` | menyediakan flux sedimen CH4 sebagai input (`Fsed_ch4`, `Fsed_ch4_ebb`) | `:646-651` | parameter flux diisi pada `&aed_sedflux` |
+| `aed_geochemistry.F90`, `aed_gcsolver.F90` | CH4 sebagai komponen kimia | `aed_gcsolver.F90:3248`, `:3497` | konfigurasi geokimia memuat CH4 |
+
 ## Peta balik — file → kartu
 
 | File | Kartu yang menyentuhnya |
 |---|---|
 | `aed_methane.F90` | `ch4_piston_model`, `mox_model`, `ch4_oxic_prod`, `fsed_ch4`, `ebb_model` |
-| `aed_carbon.F90` | `ch4_piston_model` (salinan), `mox_model` (salinan), `fsed_ch4` (salinan), `ebb_model` (salinan) |
+| `aed_carbon.F90` | `ch4_piston_model` (salinan), `mox_model` (versi tunggal, tanpa sakelar), `fsed_ch4` (salinan), `ebb_model` (salinan) |
+| `aed_methane_bubbles.F90` | belum ada kartu; model gelembung terpisah |
+| `aed_organic_matter.F90` | belum ada kartu; metanogenesis |
+| `aed_sedflux.F90` | belum ada kartu; penyedia flux CH4 |
+| `aed_geochemistry.F90` / `aed_gcsolver.F90` | belum ada kartu; CH4 sebagai komponen kimia |
 | `aed_util.F90` | `ch4_piston_model` (fungsi `aed_gas_piston_velocity`) |
 | `glm_aed.F90` / `aed_api.F90` | pemanggil dispatcher (lihat bagian "Aktif jika" pada tiap kartu) |
 
