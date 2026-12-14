@@ -23,6 +23,12 @@ Dokumentasi ini merangkum cara *build*, struktur kode, alur kerja simulasi, dan 
 - `04-nml-to-code-map.md` — Peta cepat parameter `glm4.nml` / `glm4-api.nml` & `aed.nml` beserta file kodenya.
 - `05-deep-dives.md` — Penjelasan alur konfigurasi dan proses simulasi.
 
+### 3. Peta kode internal AED (`aed-water-map/`)
+- `00-INDEX.md` — Katalog file Fortran `libaed-water` dan status petanya.
+- `01-CORE-CONTRACT.md` — Cara model AED mendaftarkan data dan dipanggil penggerak.
+- `files/aed_methane.md` — Peta fungsi, konfigurasi, data, dan algoritma model metana.
+- Sumber Fortran dipelihara sebagai submodule di `glm-aed/glm-source/libaed-water`; tiap peta mencatat commit sumber yang dirujuk.
+
 ---
 
 ## Ringkasan Perbedaan Utama: GLM v3 vs GLM v4
