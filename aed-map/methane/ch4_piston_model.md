@@ -8,13 +8,23 @@ Modul `aed_methane` menghitung pertukaran CH4 pada batas air–udara. Hasilnya d
 
 ```mermaid
 flowchart TD
-    A["aed.nml — models = 'aed_methane'"] --> B["aed_define_methane (aed_methane.F90:114)"]
-    B --> C["aed_calculate_surface_methane (aed_methane.F90:512)"]
-    C --> D["ch4_piston_model — pilih rumus k (aed_util.F90:464)"]
-    C --> E["ch4_schmidt_model — pilih rumus Schmidt (aed_util.F90:439)"]
-    C --> F["FCH4 = kCH4 x (ch4 - CH4solub) — aed_methane.F90:613"]
-    F --> G["flux lapisan permukaan (_FLUX_VAR_T_ :617)"]
-    F --> H["diagnostik CH4_ch4_atm (:619)"]
+    A["aed.nml blok aed_methane: ch4_piston_model, ch4_schmidt_model, LA"] --> B["aed_define_methane — aed_methane.F90:114 baca setelan"]
+    B -- sekali saat simulasi mulai --> C["data%ch4_piston_model — aed_methane.F90:268; data%ch4_schmidt_model — :269; data%LA — :298"]
+    C --> D["aed_calculate_surface_methane — aed_methane.F90:512 dipanggil tiap langkah flux"]
+    D --> E["baca masukan: wind — aed_methane.F90:547; windHt = 10 — :546; temp — :548; salt — :549; depth — :550"]
+    E --> F["kCH4 = aed_gas_piston_velocity(...) — aed_methane.F90:586"]
+    F --> G["masuk fungsi aed_gas_piston_velocity — aed_util.F90:374"]
+    G --> H{"LA > 0 ? — aed_util.F90:417"}
+    H -- tidak --> I["SELECT CASE (schmidt_model_l) — aed_util.F90:439 hasil: variabel schmidt"]
+    I --> J["SELECT CASE (piston_model_l) — aed_util.F90:464 rumus memakai schmidt"]
+    H -- ya --> K["k_wind = 2.51 + 1.48*windsp + 0.39*windsp*log10(LA) — aed_util.F90:427"]
+    J --> L["k_wind = k_wind / 3.6e5 — aed_util.F90:525 satuan cm/jam ke m/s"]
+    K --> L
+    L --> M["aed_gas_piston_velocity = k_flow + k_wind — aed_util.F90:533"]
+    M --> N["kembali ke pemanggil: kCH4 — aed_methane.F90:586"]
+    N --> O["FCH4 = kCH4 x (ch4 - CH4solub) — aed_methane.F90:613 ch4 dari :552, CH4solub dari :610"]
+    O --> P["_FLUX_VAR_T_(data%id_ch4) = -FCH4 — aed_methane.F90:617"]
+    P --> Q["flux_atm(:)/dz(wlev) ditambahkan ke lapisan permukaan — glm_aed.F90:1489"]
 ```
 
 ## Istilah yang digunakan
