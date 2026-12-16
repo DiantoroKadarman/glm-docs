@@ -1,6 +1,6 @@
 # Peta rumus AED
 
-Dokumen ini memetakan rumus AED beserta lokasi implementasi dan kondisi aktifnya. Setiap kartu mencatat commit sumber dan nomor baris yang dirujuk.
+Dokumen ini memetakan rumus AED beserta lokasi implementasi dan kondisi aktifnya. Setiap kartu mencatat commit sumber dan nomor baris yang dirujuk. Alur pemanggilan dan file penopang dijelaskan pada [arsitektur.md](arsitektur.md).
 
 > Sumber: `libaed-water` commit `86b892e30c81b297ed40fb59f41d57badaf07b6f` (submodule `glm-aed` commit `a254531`). Nomor baris terikat ke commit itu.
 
@@ -61,6 +61,7 @@ Kode lain yang ikut menghitung atau menyediakan nilai metana. Dicatat agar tidak
 | `aed_organic_matter.F90` | belum ada kartu; metanogenesis |
 | `aed_sedflux.F90` | belum ada kartu; penyedia flux CH4 |
 | `aed_geochemistry.F90` / `aed_gcsolver.F90` | belum ada kartu; CH4 sebagai komponen kimia |
+| `aed_common.F90`, `aed_core.F90`, `aed_util.F90`, `aed_water.F90` | lihat [arsitektur.md](arsitektur.md); tidak berisi rumus model |
 | `aed_util.F90` | `ch4_piston_model` (fungsi `aed_gas_piston_velocity`) |
 | `glm_aed.F90` / `aed_api.F90` | pemanggil dispatcher (lihat bagian "Aktif jika" pada tiap kartu) |
 
