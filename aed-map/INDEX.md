@@ -33,8 +33,8 @@ Modul yang namanya **tidak** ada di `&aed_models` tidak pernah dipanggil, walaup
 |---|---|---|---|---|
 | [ch4_piston_model](methane/ch4_piston_model.md) | CH4 keluar/masuk lewat permukaan air | `aed_methane.F90:613` | `'aed_methane'` di `&aed_models`, tidak sedang es | ✅ ditulis |
 | [mox_model](methane/mox_model.md) | Oksidasi CH4 di kolom air | `aed_methane.F90:490` | `'aed_methane'` di `&aed_models` | ✅ ditulis |
-| `ch4_oxic_prod` | Produksi CH4 dari GPP fitoplankton | `aed_methane.F90:498` | `ch4_oxic_prod > 0` | ⬜ belum |
-| `fsed_ch4` | Sumber CH4 dari sedimen | `aed_methane.F90:817` | `'aed_methane'` + oksigen terhubung | ⬜ belum |
+| [ch4_oxic_prod](methane/ch4_oxic_prod.md) | Produksi CH4 dari GPP fitoplankton | `aed_methane.F90:498` | `simoxicCH4` benar (`ch4_oxic_prod > 0`) dan `PHY_gpp` tersedia | ✅ ditulis |
+| [fsed_ch4](methane/fsed_ch4.md) | Sumber CH4 dari sedimen | `aed_methane.F90:817` | `use_oxy` benar dan `ebb_model < 2` | ✅ ditulis |
 | `ebb_model` | Gelembung dan model sedimen | `aed_methane.F90:628` | `ebb_model > 0` untuk bagian sedimen | ⬜ belum |
 
 Setiap rumus metana memiliki salinan pada `aed_carbon.F90` yang aktif melalui jalur konfigurasi berbeda. Perbedaan tersebut dicatat pada masing-masing kartu.

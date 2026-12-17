@@ -8,15 +8,24 @@ Modul `aed_methane` menghitung konsumsi CH4 oleh oksidasi pada setiap lapisan ai
 
 ```mermaid
 flowchart TD
-    A["aed.nml — models = 'aed_methane'"] --> B["aed_define_methane (aed_methane.F90:114)"]
-    B --> C["aed_calculate_methane (aed_methane.F90:450)"]
-    C --> D["MOx_model = 1 — Michaelis-Menten (:876)"]
-    C --> E["MOx_model = 2 — Tott (:899)"]
-    C --> F["MOx_model = 3 — NL (:929)"]
-    D --> G["flux CH4 berkurang, O2 berkurang, target bertambah (:490-493)"]
-    E --> G
-    F --> G
+    A["aed.nml blok aed_methane: MOx_model, Rch4ox, Kch4ox, Kch4ox_ch4, vTch4ox, beta_ch4, alpha_oxy, methane_reactant_variable, ch4_oxid_target_variable"] --> B["aed_define_methane — aed_methane.F90:114"]
+    B -- sekali saat simulasi mulai --> C["data%MOx_model — :271; data%Rch4ox dibagi 86400 — :263; data%use_oxy — :329; data%id_oxy — :331; data%id_ch4_oxid_target — :362"]
+    C --> D["aed_calculate_methane — aed_methane.F90:450 dipanggil untuk tiap lapisan air"]
+    D --> E["ch4 = _STATE_VAR_(id_ch4) — :469; oxy dari id_oxy bila use_oxy — :472-476; target dibaca — :467"]
+    E --> F{"MOx_model ? — :481"}
+    F -- 1 --> G["aed_methane_fch4ox — :876 cabang use_oxy di :889"]
+    F -- 2 --> H["aed_methane_fch4ox_Tott — :899 hanya jika use_oxy, selain itu 0 — :921"]
+    F -- 3 --> I["aed_methane_fch4ox_NL — :929 hanya jika use_oxy, selain itu 0 — :941"]
+    G --> J["ch4oxidation"]
+    H --> J
+    I --> J
+    J --> K["_FLUX_VAR_(id_ch4) -= ch4oxidation — :490"]
+    J --> L["_FLUX_VAR_(id_oxy) -= 2.0 x ch4oxidation — :492"]
+    J --> M["_FLUX_VAR_(id_ch4_oxid_target) += ch4oxidation — :493"]
+    K --> N["driver integrasi: cc = cc + dt_eff*flux_pel — glm_aed.F90:1060"]
 ```
+
+Pemilihan rumus di sini tidak memakai fungsi di `aed_util.F90`. Pemilihnya berupa `IF` dan `ELSEIF` pada `data%MOx_model` di `aed_methane.F90:481-488`, dan ketiga fungsi rumus berada di file yang sama (`:876-945`).
 
 ## Istilah yang digunakan
 
