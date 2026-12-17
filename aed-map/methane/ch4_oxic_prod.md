@@ -38,6 +38,34 @@ flowchart TD
 
 Produksi oksik tidak bergantung pada `MOx_model` maupun oksigen.
 
+## Contoh konfigurasi
+
+
+```text
+&aed_models
+    models = 'aed_oxygen',
+             'aed_phytoplankton',
+             'aed_carbon',
+             'aed_methane',
+/
+
+&aed_methane
+    ch4_initial = 4.5
+    ch4_oxic_prod = 0.05
+    methane_reactant_variable = 'OXY_oxy'
+    ch4_oxid_target_variable = 'CAR_dic'
+    MOx_model = 1
+    ebb_model = 0
+    diag_level = 10
+/
+```
+
+Syarat variabel yang dirujuk:
+
+- `OXY_oxy` berasal dari `aed_oxygen`.
+- `CAR_dic` berasal dari `aed_carbon`, hanya ada bila DIC aktif (`dic_initial` terisi).
+- `PHY_gpp` berasal dari `aed_phytoplankton`, didaftarkan bila `diag_level >= 2` di blok `&aed_phytoplankton` (default 10).
+
 ## Rumus
 
 ```text
