@@ -43,8 +43,6 @@ flowchart TD
 
 ## Contoh konfigurasi
 
-Tidak ada contoh `&aed_methane` di `glm-examples`. Contoh minimal dengan parameter `Fsed_ch4`:
-
 ```text
 &aed_models
     models = 'aed_oxygen',

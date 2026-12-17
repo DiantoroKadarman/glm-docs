@@ -49,8 +49,6 @@ Modul ini tidak memiliki sakelar on/off. Selama modul dimuat, state `CH4_ch4` se
 
 ## Contoh konfigurasi
 
-Tidak ada contoh `&aed_methane` di `glm-examples`. Contoh minimal:
-
 ```text
 &aed_models
     models = 'aed_oxygen',

@@ -40,7 +40,6 @@ Produksi oksik tidak bergantung pada `MOx_model` maupun oksigen.
 
 ## Contoh konfigurasi
 
-
 ```text
 &aed_models
     models = 'aed_oxygen',

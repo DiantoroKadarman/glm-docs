@@ -47,8 +47,6 @@ Tidak ada sakelar on/off khusus untuk oksidasi. Selama modul dimuat, rutin ini d
 
 ## Contoh konfigurasi
 
-Tidak ada contoh `&aed_methane` di `glm-examples`. Contoh minimal:
-
 ```text
 &aed_models
     models = 'aed_oxygen',
