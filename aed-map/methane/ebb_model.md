@@ -35,7 +35,7 @@ flowchart TD
 
 ## Istilah yang digunakan
 
-| Istilah | Arti | Di kode |
+| Istilah | Arti | Kode |
 |---|---|---|
 | ebullition | CH4 yang keluar dari dasar sebagai gelembung | `ebb_flux`, `ch4_ebb` |
 | fraksi larut | bagian gelembung yang larut ke air; sisanya dianggap lepas ke atmosfer | `ch4_bub_disf` |
