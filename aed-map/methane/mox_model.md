@@ -45,6 +45,38 @@ Pemilihan rumus di sini tidak memakai fungsi di `aed_util.F90`. Pemilihnya berup
 
 Tidak ada sakelar on/off khusus untuk oksidasi. Selama modul dimuat, rutin ini dijalankan.
 
+## Contoh konfigurasi
+
+Tidak ada contoh `&aed_methane` di `glm-examples`. Contoh minimal:
+
+```text
+&aed_models
+    models = 'aed_oxygen',
+             'aed_carbon',
+             'aed_methane',
+/
+
+&aed_methane
+    ch4_initial = 4.5
+    methane_reactant_variable = 'OXY_oxy'
+    ch4_oxid_target_variable = 'CAR_dic'
+    MOx_model = 1
+    Rch4ox = 0.01
+    Kch4ox = 0.01
+    Kch4ox_ch4 = 20.0
+    vTch4ox = 1.05
+    beta_ch4 = 1.2
+    alpha_oxy = 10.0
+    diag_level = 10
+/
+```
+
+Syarat variabel yang dirujuk:
+
+- `OXY_oxy` berasal dari `aed_oxygen`; mode 2 dan 3 memerlukan oksigen (mode 1 tidak wajib).
+- `CAR_dic` berasal dari `aed_carbon`; DIC aktif secara default (`dic_initial = 1000.0`).
+- `beta_ch4` dan `alpha_oxy` hanya dipakai mode 3.
+
 ## Rumus
 
 Mode 1 — Michaelis-Menten (`aed_methane_fch4ox`, `:876-895`):

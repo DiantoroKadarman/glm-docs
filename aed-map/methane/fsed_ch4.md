@@ -41,6 +41,37 @@ flowchart TD
 3. `use_oxy` bernilai benar, yaitu `methane_reactant_variable` terisi (umumnya `'OXY_oxy'`, `:329-332`). Tanpa oksigen, `ch4_flux` tetap nol (`:661`, rumus hanya ada di dalam `:813-820`).
 4. `ebb_model < 2` (`0` atau `1`). Untuk `ebb_model = 2`, `ch4_flux` diisi `ch4_diff` (`:819`), bukan rumus `Fsed_ch4`.
 
+## Contoh konfigurasi
+
+Tidak ada contoh `&aed_methane` di `glm-examples`. Contoh minimal dengan parameter `Fsed_ch4`:
+
+```text
+&aed_models
+    models = 'aed_oxygen',
+             'aed_carbon',
+             'aed_methane',
+/
+
+&aed_methane
+    ch4_initial = 4.5
+    methane_reactant_variable = 'OXY_oxy'
+    ch4_oxid_target_variable = 'CAR_dic'
+    Fsed_ch4 = 0.5
+    Ksed_ch4 = 30.0
+    theta_sed_ch4 = 1.0
+    !Fsed_ch4_variable = 'SDF_Fsed_ch4'
+    ebb_model = 0
+    diag_level = 10
+/
+```
+
+Syarat variabel yang dirujuk:
+
+- `OXY_oxy` berasal dari `aed_oxygen`; tanpa ini `use_oxy` salah dan flux sedimen nol.
+- `CAR_dic` berasal dari `aed_carbon`; DIC aktif secara default (`dic_initial = 1000.0`).
+- `Fsed_ch4` di namelist memakai basis per hari; kode membaginya `86400` (`:260`).
+- Untuk jalur variabel eksternal (`Fsed_ch4_variable = 'SDF_Fsed_ch4'`), daftarkan `'aed_sedflux'` di `&aed_models` dan isi `Fsed_ch4` pada blok `&aed_sed_constant` (`aed_sedflux.F90:479-485`).
+
 ## Rumus
 
 ```text

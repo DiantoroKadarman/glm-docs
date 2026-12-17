@@ -47,6 +47,36 @@ flowchart TD
 
 Modul ini tidak memiliki sakelar on/off. Selama modul dimuat, state `CH4_ch4` selalu didaftarkan (`:310-312`) dan rutin permukaan tidak memiliki early return. Rumus dihitung pada setiap langkah flux, kecuali saat es.
 
+## Contoh konfigurasi
+
+Tidak ada contoh `&aed_methane` di `glm-examples`. Contoh minimal:
+
+```text
+&aed_models
+    models = 'aed_oxygen',
+             'aed_carbon',
+             'aed_methane',
+/
+
+&aed_methane
+    ch4_initial = 4.5
+    methane_reactant_variable = 'OXY_oxy'
+    ch4_oxid_target_variable = 'CAR_dic'
+    ch4_piston_model = 1
+    ch4_schmidt_model = 5
+    LA = 0.0
+    atm_ch4 = 1.76e-6
+    diag_level = 10
+/
+```
+
+Syarat variabel yang dirujuk:
+
+- `OXY_oxy` berasal dari `aed_oxygen`.
+- `CAR_dic` berasal dari `aed_carbon`; DIC aktif secara default (`dic_initial = 1000.0`).
+- `wind_speed` disediakan GLM dari data meteorologi.
+- `LA > 0` mengaktifkan jalur rumus luas danau dan mengabaikan pilihan piston/Schmidt (lihat "Opsi yang tersedia").
+
 ## Rumus
 
 ```text
