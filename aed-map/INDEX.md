@@ -4,6 +4,34 @@ Dokumen ini memetakan rumus AED beserta lokasi implementasi dan kondisi aktifnya
 
 > Sumber: `libaed-water` commit `86b892e30c81b297ed40fb59f41d57badaf07b6f` (submodule `glm-aed` commit `a254531`). Nomor baris terikat ke commit itu.
 
+## Status pemetaan
+
+| Model | Prefix | Status |
+|---|---|---|
+| `aed_methane` | CH4 | ✅ 5 kartu |
+| `aed_oxygen` | OXY | ⬜ belum |
+| `aed_carbon` | CAR | ⬜ belum |
+| `aed_sedflux` | SDF | ⬜ belum |
+| `aed_methane_bubbles` | BUB | ⬜ belum |
+| `aed_organic_matter` | OGM | ⬜ belum |
+| `aed_phytoplankton` | PHY | ⬜ belum |
+| `aed_zooplankton` | ZOO | ⬜ belum |
+| `aed_nitrogen` | NIT | ⬜ belum |
+| `aed_phosphorus` | PHS | ⬜ belum |
+| `aed_silica` | SIL | ⬜ belum |
+| `aed_noncohesive` | NCS | ⬜ belum |
+| `aed_bio_particles` | PTM | ⬜ belum |
+| `aed_phyto_abm` | PAM | ⬜ belum |
+| `aed_geochemistry` | GEO | ⬜ belum |
+| `aed_pathogens` | PAT | ⬜ belum |
+| `aed_pesticides` | PST | ⬜ belum |
+| `aed_habitat_water` | HAB | ⬜ belum |
+| `aed_totals` | TOT | ⬜ belum |
+| `aed_tracer` | TRC | ⬜ belum |
+| `aed_dummy` | DUM | ⬜ belum |
+
+Model bentik (10, `aed_benthic.F90:80-91`) dan demo (3, `aed_demo.F90:74-79`) dipetakan setelah model air selesai.
+
 ## Peta besar — dari nml sampai rumus
 
 ```mermaid
@@ -39,6 +67,18 @@ Modul yang namanya **tidak** ada di `&aed_models` tidak pernah dipanggil, walaup
 
 Setiap rumus metana memiliki salinan pada `aed_carbon.F90` yang aktif melalui jalur konfigurasi berbeda. Perbedaan tersebut dicatat pada masing-masing kartu.
 
+## Variabel lintas model
+
+| Variabel | Disediakan oleh | Dibaca oleh |
+|---|---|---|
+| `OXY_oxy` | `aed_oxygen.F90:228` | `aed_methane` (`methane_reactant_variable`), `aed_methane_bubbles.F90:292` |
+| `CAR_dic` | `aed_carbon.F90:298-299` | target oksidasi CH4 (`ch4_oxid_target_variable`) |
+| `CAR_pCO2`, `CAR_pH` | `aed_carbon.F90:371`, `:300-301` | `aed_methane_bubbles.F90:294-295` |
+| `CH4_ch4` | `aed_methane.F90:311-312` | `aed_methane_bubbles.F90:293`, `aed_organic_matter.F90:537-539` |
+| `CH4_ch4_ebb_dsfv` | `aed_methane.F90:384-385` | `aed_methane_bubbles.F90:297` |
+| `SDF_Fsed_ch4`, `SDF_Fsed_ch4_ebb` | `aed_sedflux.F90:646-651` | `Fsed_ch4_variable` dan `Fsed_ebb_variable` di `aed_methane` |
+| `PHY_gpp` | `aed_phytoplankton.F90:744` | `aed_methane.F90:365` (produksi oksik) |
+
 ## Metana di luar `aed_methane`
 
 Kode lain yang ikut menghitung atau menyediakan nilai metana. Dicatat agar tidak tertukar saat mengubah rumus.
@@ -61,10 +101,10 @@ Kode lain yang ikut menghitung atau menyediakan nilai metana. Dicatat agar tidak
 | `aed_organic_matter.F90` | belum ada kartu; metanogenesis |
 | `aed_sedflux.F90` | belum ada kartu; penyedia flux CH4 |
 | `aed_geochemistry.F90` / `aed_gcsolver.F90` | belum ada kartu; CH4 sebagai komponen kimia |
-| `aed_common.F90`, `aed_core.F90`, `aed_util.F90`, `aed_water.F90` | lihat [arsitektur.md](arsitektur.md); tidak berisi rumus model |
 | `aed_util.F90` | `ch4_piston_model` (fungsi `aed_gas_piston_velocity`) |
 | `glm_aed.F90` / `aed_api.F90` | pemanggil dispatcher (lihat bagian "Aktif jika" pada tiap kartu) |
+| `aed_common.F90`, `aed_core.F90`, `aed_water.F90` | lihat [arsitektur.md](arsitektur.md); tidak berisi rumus model |
 
-## Model lain
+## Halaman lain
 
-Belum dipetakan. Pola yang dipakai sama: satu kartu per sakelar/rumus, bukan satu kartu per file.
+- [arsitektur.md](arsitektur.md) — file penopang, alur startup dan per-langkah, penjelasan nama file.
