@@ -9,7 +9,7 @@ Dokumen ini memetakan rumus AED beserta lokasi implementasi dan kondisi aktifnya
 | Model | Prefix | Status |
 |---|---|---|
 | `aed_methane` | CH4 | ✅ 5 kartu |
-| `aed_oxygen` | OXY | ⬜ belum |
+| `aed_oxygen` | OXY | ✅ 3 kartu |
 | `aed_carbon` | CAR | ⬜ belum |
 | `aed_sedflux` | SDF | ⬜ belum |
 | `aed_methane_bubbles` | BUB | ⬜ belum |
@@ -44,6 +44,11 @@ flowchart TD
     D --> G["ch4_oxic_prod — produksi dari GPP (:498)"]
     D --> H["fsed_ch4 — sumber dari sedimen (:817)"]
     D --> I["ebb_model — gelembung dan sedimen (:628)"]
+    B --> O["aed_oxygen — jalan jika 'aed_oxygen' ada di models"]
+    O --> P["aed_define_oxygen (aed_oxygen.F90:109)"]
+    P --> Q["oxy_piston_model — tukar gas permukaan (:324)"]
+    P --> R["aed_oxygen_sat — kelarutan O2 dan koreksi tekanan (:540)"]
+    P --> S["fsed_oxy — flux O2 sedimen (:415)"]
 ```
 
 Kedua file nml memiliki peran berbeda:
@@ -55,7 +60,9 @@ Kedua file nml memiliki peran berbeda:
 
 Modul yang namanya **tidak** ada di `&aed_models` tidak pernah dipanggil, walaupun blok parameternya ditulis lengkap.
 
-## Daftar rumus — metana
+## 1. Methane
+
+### 1.1 Daftar rumus
 
 | Kartu | Proses | Kode | Aktif jika | Status |
 |---|---|---|---|---|
@@ -67,21 +74,7 @@ Modul yang namanya **tidak** ada di `&aed_models` tidak pernah dipanggil, walaup
 
 Setiap rumus metana memiliki salinan pada `aed_carbon.F90` yang aktif melalui jalur konfigurasi berbeda. Perbedaan tersebut dicatat pada masing-masing kartu.
 
-## Variabel lintas model
-
-| Variabel | Disediakan oleh | Dibaca oleh |
-|---|---|---|
-| `OXY_oxy` | `aed_oxygen.F90:228` | `aed_methane` (`methane_reactant_variable`), `aed_methane_bubbles.F90:292` |
-| `CAR_dic` | `aed_carbon.F90:298-299` | target oksidasi CH4 (`ch4_oxid_target_variable`) |
-| `CAR_pCO2`, `CAR_pH` | `aed_carbon.F90:371`, `:300-301` | `aed_methane_bubbles.F90:294-295` |
-| `CH4_ch4` | `aed_methane.F90:311-312` | `aed_methane_bubbles.F90:293`, `aed_organic_matter.F90:537-539` |
-| `CH4_ch4_ebb_dsfv` | `aed_methane.F90:384-385` | `aed_methane_bubbles.F90:297` |
-| `SDF_Fsed_ch4`, `SDF_Fsed_ch4_ebb` | `aed_sedflux.F90:646-651` | `Fsed_ch4_variable` dan `Fsed_ebb_variable` di `aed_methane` |
-| `PHY_gpp` | `aed_phytoplankton.F90:744` | `aed_methane.F90:365` (produksi oksik) |
-
-## Metana di luar `aed_methane`
-
-Kode lain yang ikut menghitung atau menyediakan nilai metana. Dicatat agar tidak tertukar saat mengubah rumus.
+### 1.2 Kode terkait di luar `aed_methane`
 
 | Modul | Peran | Lokasi | Syarat aktif |
 |---|---|---|---|
@@ -91,7 +84,32 @@ Kode lain yang ikut menghitung atau menyediakan nilai metana. Dicatat agar tidak
 | `aed_sedflux.F90` | menyediakan flux sedimen CH4 sebagai input (`Fsed_ch4`, `Fsed_ch4_ebb`) | `:646-651` | parameter flux diisi pada `&aed_sedflux` |
 | `aed_geochemistry.F90`, `aed_gcsolver.F90` | CH4 sebagai komponen kimia | `aed_gcsolver.F90:3248`, `:3497` | konfigurasi geokimia memuat CH4 |
 
-## Peta balik — file → kartu
+## 2. Oxygen
+
+### 2.1 Daftar rumus
+
+| Kartu | Proses | Kode | Aktif jika | Status |
+|---|---|---|---|---|
+| [oxy_piston_model](oxygen/oxy_piston_model.md) | O2 keluar/masuk lewat permukaan air | `aed_oxygen.F90:324` | `'aed_oxygen'` di `&aed_models`, tidak sedang es | ✅ ditulis |
+| [aed_oxygen_sat](oxygen/aed_oxygen_sat.md) | Kelarutan O2 dan koreksi tekanan | `aed_util.F90:540`, `aed_oxygen.F90:444` | dipakai rutin permukaan (`:321`) dan rutin kolom (`:366`) | ✅ ditulis |
+| [fsed_oxy](oxygen/fsed_oxy.md) | Serapan O2 oleh sedimen | `aed_oxygen.F90:415` | dispatcher bentik, `'aed_oxygen'` di `&aed_models` | ✅ ditulis |
+
+## Lampiran
+
+### A. Variabel lintas model
+
+| Variabel | Disediakan oleh | Dibaca oleh |
+|---|---|---|
+| `OXY_oxy` | `aed_oxygen.F90:228` | `aed_methane` (`methane_reactant_variable`), `aed_methane_bubbles.F90:292` |
+| `CAR_dic` | `aed_carbon.F90:298-299` | target oksidasi CH4 (`ch4_oxid_target_variable`) |
+| `CAR_pCO2`, `CAR_pH` | `aed_carbon.F90:371`, `:300-301` | `aed_methane_bubbles.F90:294-295` |
+| `CH4_ch4` | `aed_methane.F90:311-312` | `aed_methane_bubbles.F90:293`, `aed_organic_matter.F90:537-539` |
+| `CH4_ch4_ebb_dsfv` | `aed_methane.F90:384-385` | `aed_methane_bubbles.F90:297` |
+| `SDF_Fsed_ch4`, `SDF_Fsed_ch4_ebb` | `aed_sedflux.F90:646-651` | `Fsed_ch4_variable` dan `Fsed_ebb_variable` di `aed_methane` |
+| `SDF_Fsed_oxy` | `aed_sedflux.F90:606-607` | `Fsed_oxy_variable` di `aed_oxygen` (`aed_oxygen.F90:238`) |
+| `PHY_gpp` | `aed_phytoplankton.F90:744` | `aed_methane.F90:365` (produksi oksik) |
+
+### B. Peta balik — file → kartu
 
 | File | Kartu yang menyentuhnya |
 |---|---|
@@ -99,12 +117,9 @@ Kode lain yang ikut menghitung atau menyediakan nilai metana. Dicatat agar tidak
 | `aed_carbon.F90` | `ch4_piston_model` (salinan), `mox_model` (versi tunggal, tanpa sakelar), `fsed_ch4` (salinan), `ebb_model` (salinan) |
 | `aed_methane_bubbles.F90` | belum ada kartu; model gelembung terpisah |
 | `aed_organic_matter.F90` | belum ada kartu; metanogenesis |
-| `aed_sedflux.F90` | belum ada kartu; penyedia flux CH4 |
+| `aed_sedflux.F90` | belum ada kartu; penyedia flux sedimen CH4 dan O2 (`SDF_Fsed_ch4`, `SDF_Fsed_oxy`) |
 | `aed_geochemistry.F90` / `aed_gcsolver.F90` | belum ada kartu; CH4 sebagai komponen kimia |
-| `aed_util.F90` | `ch4_piston_model` (fungsi `aed_gas_piston_velocity`) |
+| `aed_util.F90` | `ch4_piston_model`, `oxy_piston_model` (fungsi `aed_gas_piston_velocity`); `aed_oxygen_sat` |
+| `aed_oxygen.F90` | `oxy_piston_model`, `aed_oxygen_sat`, `fsed_oxy` |
 | `glm_aed.F90` / `aed_api.F90` | pemanggil dispatcher (lihat bagian "Aktif jika" pada tiap kartu) |
 | `aed_common.F90`, `aed_core.F90`, `aed_water.F90` | lihat [arsitektur.md](arsitektur.md); tidak berisi rumus model |
-
-## Halaman lain
-
-- [arsitektur.md](arsitektur.md) — file penopang, alur startup dan per-langkah, penjelasan nama file.
