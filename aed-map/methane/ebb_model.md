@@ -52,6 +52,67 @@ flowchart TD
 4. `use_oxy` benar untuk flux keluar (`:813`). Tanpa oksigen, `ch4_flux` dan `ebb_flux` tetap nol, walaupun blok state sedimen `ebb_model = 2` (`:698-809`) tetap berjalan.
 5. Model 2 memerlukan `aed_methane_bubbles` untuk menyalurkan flux gelembung ke kolom air (lewat diagnostik `CH4_ch4_ebb_dsfv`, lihat "Catatan implementasi").
 
+## Contoh konfigurasi
+
+`ebb_model = 1` dengan sumber gelembung dari parameter `Fsed_ch4_ebb`:
+
+```text
+&aed_models
+    models = 'aed_oxygen',
+             'aed_carbon',
+             'aed_methane',
+/
+
+&aed_methane
+    ch4_initial = 4.5
+    methane_reactant_variable = 'OXY_oxy'
+    ch4_oxid_target_variable = 'CAR_dic'
+    ebb_model = 1
+    Fsed_ch4_ebb = 2.0
+    !Fsed_ebb_variable = 'SDF_Fsed_ch4_ebb'
+    Fsed_ch4 = 0.5
+    Ksed_ch4 = 30.0
+    theta_sed_ch4 = 1.0
+    diag_level = 10
+/
+```
+
+`ebb_model = 2` dengan model sedimen dan modul gelembung:
+
+```text
+&aed_models
+    models = 'aed_oxygen',
+             'aed_carbon',
+             'aed_methane',
+             'aed_methane_bubbles',
+/
+
+&aed_methane
+    ch4_initial = 4.5
+    methane_reactant_variable = 'OXY_oxy'
+    ch4_oxid_target_variable = 'CAR_dic'
+    ebb_model = 2
+    ch4_s_initial = 100.0
+    poc_s_initial = 600000.0
+    poc_s_unr = 500000.0
+    diag_level = 10
+/
+
+&aed_methane_bubbles
+    nradius = 1
+    minR = 1.0
+    maxR = 5.0
+    diag_level = 10
+/
+```
+
+Syarat variabel yang dirujuk:
+
+- `OXY_oxy` berasal dari `aed_oxygen` dan diisikan ke `methane_reactant_variable`; tanpa ini `use_oxy` salah dan `ch4_flux` serta `ebb_flux` tetap nol (`:813-826`).
+- `CAR_dic` berasal dari `aed_carbon`; DIC aktif secara default (`dic_initial = 1000.0`).
+- `Fsed_ebb_variable = 'SDF_Fsed_ch4_ebb'` memerlukan `'aed_sedflux'` di `&aed_models`; nilainya dibagi `86400` saat dibaca (`:691`).
+- Model 2 memerlukan `aed_methane_bubbles` untuk membaca `CH4_ch4_ebb_dsfv` (`aed_methane.F90:837`, `aed_methane_bubbles.F90:297`). Modul itu juga mencari `OXY_oxy`, `CH4_ch4`, `CAR_pCO2`, dan `CAR_pH` (`aed_methane_bubbles.F90:292-295`).
+
 ## Rumus
 
 ### `ebb_model = 1` — gelembung sederhana
