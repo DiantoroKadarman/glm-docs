@@ -12,7 +12,7 @@ Dokumen ini memetakan rumus AED beserta lokasi implementasi dan kondisi aktifnya
 | `aed_oxygen` | OXY | ✅ 3 kartu |
 | `aed_carbon` | CAR | ⬜ belum |
 | `aed_sedflux` | SDF | ⬜ belum |
-| `aed_methane_bubbles` | BUB | 🔄 2/8 kartu |
+| `aed_methane_bubbles` | BUB | 🔄 5/8 kartu |
 | `aed_organic_matter` | OGM | ⬜ belum |
 | `aed_phytoplankton` | PHY | ⬜ belum |
 | `aed_zooplankton` | ZOO | ⬜ belum |
@@ -53,6 +53,9 @@ flowchart TD
     T --> U["aed_define_bubbles (aed_methane_bubbles.F90:189)"]
     U --> V["nradius — grid radius gelembung dan tdelta (:330)"]
     U --> W["CalcHenrySolubility — kelarutan gas (:825)"]
+    U --> X["CalcGasDiffusivityInWater — difusivitas gas (:875)"]
+    U --> Y["CalcSchmidtNumber — bilangan Schmidt gas (:902)"]
+    U --> Z["CalcBuoyantVelocity — kecepatan naik gelembung (:797)"]
 ```
 
 Kedua file nml memiliki peran berbeda:
@@ -106,6 +109,9 @@ Setiap rumus metana memiliki salinan pada `aed_carbon.F90` yang aktif melalui ja
 |---|---|---|---|---|
 | [nradius](methane_bubbles/nradius.md) | Grid radius gelembung dan langkah waktu internal | `aed_methane_bubbles.F90:330` | `'aed_methane_bubbles'` di `&aed_models` | ✅ ditulis |
 | [CalcHenrySolubility](methane_bubbles/calc_henry_solubility.md) | Kelarutan gas N2, O2, CO2, CH4 | `aed_methane_bubbles.F90:825` | `'aed_methane_bubbles'` di `&aed_models`, hook `calculate_column` | ✅ ditulis |
+| [CalcGasDiffusivityInWater](methane_bubbles/calc_gas_diffusivity_in_water.md) | Difusivitas gas N2, O2, CO2, CH4 di air | `aed_methane_bubbles.F90:875` | `'aed_methane_bubbles'` di `&aed_models`, hook `calculate_column` | ✅ ditulis |
+| [CalcSchmidtNumber](methane_bubbles/calc_schmidt_number.md) | Bilangan Schmidt gas N2, O2, CO2, CH4 | `aed_methane_bubbles.F90:902` | `'aed_methane_bubbles'` di `&aed_models`, hook `calculate_column` | ✅ ditulis |
+| [CalcBuoyantVelocity](methane_bubbles/calc_buoyant_velocity.md) | Kecepatan naik gelembung dan properti air | `aed_methane_bubbles.F90:797` | `'aed_methane_bubbles'` di `&aed_models`, hook `calculate_column` | ✅ ditulis |
 
 ## Lampiran
 
@@ -128,7 +134,7 @@ Setiap rumus metana memiliki salinan pada `aed_carbon.F90` yang aktif melalui ja
 |---|---|
 | `aed_methane.F90` | `ch4_piston_model`, `mox_model`, `ch4_oxic_prod`, `fsed_ch4`, `ebb_model` |
 | `aed_carbon.F90` | `ch4_piston_model` (salinan), `mox_model` (versi tunggal, tanpa sakelar), `fsed_ch4` (salinan), `ebb_model` (salinan) |
-| `aed_methane_bubbles.F90` | `nradius`, `calc_henry_solubility` |
+| `aed_methane_bubbles.F90` | `nradius`, `calc_henry_solubility`, `calc_gas_diffusivity_in_water`, `calc_schmidt_number`, `calc_buoyant_velocity` |
 | `aed_organic_matter.F90` | belum ada kartu; metanogenesis |
 | `aed_sedflux.F90` | belum ada kartu; penyedia flux sedimen CH4 dan O2 (`SDF_Fsed_ch4`, `SDF_Fsed_oxy`) |
 | `aed_geochemistry.F90` / `aed_gcsolver.F90` | belum ada kartu; CH4 sebagai komponen kimia |
